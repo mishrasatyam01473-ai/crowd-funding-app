@@ -121,7 +121,7 @@ const QueryForm = () => {
         message: "",
       });
     } catch (error) {
-      console.error("Query submission error:", error);
+      console.error("Query submission error occurred");
       setErrorMessage(error.message || "Something went wrong. Please try again later.");
     } finally {
       setLoading(false);

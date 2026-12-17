@@ -29,9 +29,13 @@ const IndexPage = () => {
           throw new Error("Failed to fetch campaigns from server");
         }
         const data = await response.json();
-        setCampaigns(data);
+        // Only show campaigns that are approved and have NOT yet reached their goal
+        const activeCampaigns = data.filter(
+          (c) => (c.status === "approved" || !c.status) && Number(c.raised || 0) < Number(c.goal || 0)
+        );
+        setCampaigns(activeCampaigns);
       } catch (err) {
-        console.error("Fetch error:", err);
+        console.error("Failed to load campaigns");
         setError(err.message);
       } finally {
         setIsLoading(false);
@@ -83,39 +87,71 @@ const IndexPage = () => {
         {!isLoading && !error && (
           <div className="campaign-grid">
             {campaigns.length === 0 ? (
-              <p>No campaigns found.</p>
+              <div className="no-campaigns-msg">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.4">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <p>All campaigns have reached their goals! 🎉</p>
+                <p style={{ fontSize: '0.9rem', opacity: 0.7 }}>Check back soon for new campaigns.</p>
+              </div>
             ) : (
-              campaigns.map((campaign) => (
-                <div key={campaign._id} className="campaign-card">
-                  <div className="campaign-details">
-                    <h3 className="campaign-title">{campaign.title}</h3>
-                    <p className="campaign-description">{campaign.description}</p>
-                    <p className="campaign-creator">by {campaign.creator}</p>
+              campaigns.map((campaign) => {
+                const raised = Number(campaign.raised || 0);
+                const goal = Number(campaign.goal || 1);
+                const pct = Math.min(100, Math.round((raised / goal) * 100));
 
-                    <div className="campaign-stats">
-                      <div className="stat">
-                        <span className="stat-value">₹{(campaign.goal || 0).toLocaleString()}</span>
-                        <span className="stat-label">goal</span>
+                return (
+                  <div key={campaign._id} className="campaign-card">
+                    <div className="campaign-details">
+                      <h3 className="campaign-title">{campaign.title}</h3>
+                      <p className="campaign-description">{campaign.description}</p>
+                      <p className="campaign-creator">by {campaign.creator}</p>
+
+                      {/* Progress Bar */}
+                      <div className="campaign-progress-wrap">
+                        <div className="campaign-progress-bar-bg">
+                          <div
+                            className="campaign-progress-bar-fill"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <div className="campaign-progress-labels">
+                          <span className="progress-raised">
+                            ₹{raised.toLocaleString("en-IN")} raised
+                          </span>
+                          <span className="progress-pct">{pct}%</span>
+                        </div>
                       </div>
-                    </div>
 
-                    <button
-                      className="btn-donate-card"
-                      onClick={() => handleDonate(campaign)}
-                      title={`Support ${campaign.title}`}
-                    >
-                      <svg className="donate-heart-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                      </svg>
-                      <span>Donate Now</span>
-                      <svg className="donate-arrow-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
-                    </button>
+                      <div className="campaign-stats">
+                        <div className="stat">
+                          <span className="stat-value">₹{raised.toLocaleString("en-IN")}</span>
+                          <span className="stat-label">raised</span>
+                        </div>
+                        <div className="stat">
+                          <span className="stat-value">₹{goal.toLocaleString("en-IN")}</span>
+                          <span className="stat-label">goal</span>
+                        </div>
+                      </div>
+
+                      <button
+                        className="btn-donate-card"
+                        onClick={() => handleDonate(campaign)}
+                        title={`Support ${campaign.title}`}
+                      >
+                        <svg className="donate-heart-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                        </svg>
+                        <span>Donate Now</span>
+                        <svg className="donate-arrow-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                          <polyline points="12 5 19 12 12 19" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         )}

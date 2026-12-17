@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate, Navigate } from "react-router-dom";
 import { API_BASE_URL } from "../config";
 import { getAuthUser } from "../utils/auth.js";
@@ -13,7 +13,7 @@ const DonationHistory = () => {
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const fetchDonations = async (emailToQuery) => {
+  const fetchDonations = useCallback(async (emailToQuery) => {
     const targetEmail = (emailToQuery || currentUser?.mailid || "").trim().toLowerCase();
     if (!targetEmail) {
       navigate("/user-login", { replace: true, state: { from: "/donation-history" } });
@@ -44,20 +44,54 @@ const DonationHistory = () => {
       );
       setTotalAmount(computedTotal);
     } catch (err) {
-      console.error("Error fetching donations:", err);
+      console.error("Failed to load donation history");
       setError(err.message || "Could not retrieve your donation history.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUser?.mailid, navigate]);
 
   useEffect(() => {
-    if (!currentUser || !currentUser.mailid) {
+    let ignore = false;
+    const targetEmail = (currentUser?.mailid || "").trim().toLowerCase();
+
+    if (!targetEmail) {
       navigate("/user-login", { replace: true, state: { from: "/donation-history" } });
-    } else {
-      fetchDonations(currentUser.mailid);
+      return;
     }
-  }, [currentUser, navigate]);
+
+    const loadInitial = async () => {
+      try {
+        const url = `${API_BASE_URL}/api/donations?email=${encodeURIComponent(targetEmail)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || "Failed to load your donation history.");
+        }
+
+        if (!ignore) {
+          const myDonationsOnly = (data.donations || []).filter(
+            (d) => (d.donorEmail || "").trim().toLowerCase() === targetEmail
+          );
+          setDonations(myDonationsOnly);
+          setTotalAmount(
+            myDonationsOnly.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+          );
+        }
+      } catch (err) {
+        console.error("Failed to load donation history");
+        if (!ignore) setError(err.message || "Could not retrieve your donation history.");
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    };
+
+    loadInitial();
+    return () => {
+      ignore = true;
+    };
+  }, [currentUser?.mailid, navigate]);
 
   const filteredDonations = donations.filter((d) => {
     const q = searchQuery.toLowerCase().trim();

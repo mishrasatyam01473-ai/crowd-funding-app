@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { getAuthUser, clearAuthUser } from '../utils/auth.js';
+import { getAuthUser, clearAuthUser, getAdminUser } from '../utils/auth.js';
 import { getStoredTheme, setStoredTheme } from '../utils/theme.js';
 import './Navbar.css';
 
@@ -10,6 +10,13 @@ function Navbar() {
   const [user, setUser] = useState(() => getAuthUser());
   const [theme, setTheme] = useState(() => getStoredTheme());
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [prevRoute, setPrevRoute] = useState(`${location.pathname}${location.hash}`);
+
+  const currentRoute = `${location.pathname}${location.hash}`;
+  if (currentRoute !== prevRoute) {
+    setPrevRoute(currentRoute);
+    setIsMobileOpen(false);
+  }
 
   useEffect(() => {
     const syncUser = () => setUser(getAuthUser());
@@ -28,11 +35,6 @@ function Navbar() {
       window.removeEventListener('themeChange', syncTheme);
     };
   }, [location.pathname]);
-
-  // Close mobile drawer when route changes
-  useEffect(() => {
-    setIsMobileOpen(false);
-  }, [location.pathname, location.hash]);
 
   const handleLogout = () => {
     clearAuthUser();
@@ -75,15 +77,17 @@ function Navbar() {
     navigate(path);
   };
 
-  // If user is logged out (e.g. login/signup page)
-  if (!user) {
+  const isAuthRoute = ['/user-login', '/login', '/signup', '/register', '/admin-login', '/admin/login'].includes(location.pathname);
+
+  // If user is logged out or visiting an auth/login page
+  if (!user || isAuthRoute) {
     return (
       <header className="navbar-top-logged-out">
         <div className="navbar-top-container">
           <div className="navbar-brand">
             <button
               className="brand-button"
-              onClick={() => navigate('/user-login')}
+              onClick={() => navigate(user ? '/' : '/user-login')}
               title="Crowd-Fund Home"
             >
               Crowd-Fund
@@ -122,22 +126,17 @@ function Navbar() {
               )}
             </button>
 
-            <div className="user-action-group">
-              <button
-                className="btn-user"
-                onClick={() => navigate('/user-login')}
-                title="Log in to your account"
-              >
-                Sign In
-              </button>
-              <button
-                className="btn-signup"
-                onClick={() => navigate('/signup')}
-                title="Create a new account"
-              >
-                Sign Up
-              </button>
-            </div>
+            <button
+              id="nav-admin-login-btn"
+              className={`btn-admin-login ${location.pathname === '/admin-login' || location.pathname === '/admin/login' ? 'active' : ''}`}
+              onClick={() => navigate('/admin-login')}
+              title="Open Admin Login"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span>Admin Login</span>
+            </button>
           </div>
         </div>
       </header>
@@ -293,6 +292,20 @@ function Navbar() {
                   <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span className="nav-text">My Donations</span>
+              </button>
+            </li>
+
+            <li className="nav-item nav-item-admin">
+              <button
+                id="sidebar-admin-portal-link"
+                className={`nav-link admin-nav-link ${location.pathname === '/admin' || location.pathname === '/admin-login' ? 'active' : ''}`}
+                onClick={() => navigateTo(getAdminUser() ? '/admin' : '/admin-login')}
+                title="Admin Approval & Moderation Portal"
+              >
+                <svg className="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <span className="nav-text">Admin Portal</span>
               </button>
             </li>
           </ul>

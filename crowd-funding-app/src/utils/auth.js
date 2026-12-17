@@ -19,8 +19,7 @@ export function getAuthUser() {
 
     const parsed = JSON.parse(raw);
     return parsed && (parsed.id || parsed.mailid) ? parsed : null;
-  } catch (err) {
-    console.error("Failed to read session user:", err);
+  } catch {
     return null;
   }
 }
@@ -39,8 +38,8 @@ export function setAuthUser(user) {
       }
       window.dispatchEvent(new Event("authChange"));
     }
-  } catch (err) {
-    console.error("Failed to set session user:", err);
+  } catch {
+    // session write failed
   }
 }
 
@@ -51,8 +50,8 @@ export function clearAuthUser() {
       window.localStorage?.removeItem(AUTH_KEY);
       window.dispatchEvent(new Event("authChange"));
     }
-  } catch (err) {
-    console.error("Failed to clear auth user:", err);
+  } catch {
+    // session clear failed
   }
 }
 
@@ -62,5 +61,48 @@ if (typeof window !== "undefined" && window.localStorage) {
     window.localStorage.removeItem(AUTH_KEY);
   } catch {
     // Ignore cleanup errors
+  }
+}
+
+// =============================================================
+// ADMIN AUTH HELPERS — stored separately under "admin" key
+// =============================================================
+const ADMIN_KEY = "admin";
+
+export function getAdminUser() {
+  try {
+    if (typeof window === "undefined" || !window.sessionStorage) return null;
+    const raw = window.sessionStorage.getItem(ADMIN_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && (parsed.id || parsed.email) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setAdminUser(admin) {
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      if (admin) {
+        window.sessionStorage.setItem(ADMIN_KEY, JSON.stringify(admin));
+      } else {
+        window.sessionStorage.removeItem(ADMIN_KEY);
+      }
+      window.dispatchEvent(new Event("authChange"));
+    }
+  } catch {
+    // admin session write failed
+  }
+}
+
+export function clearAdminUser() {
+  try {
+    if (typeof window !== "undefined") {
+      window.sessionStorage?.removeItem(ADMIN_KEY);
+      window.dispatchEvent(new Event("authChange"));
+    }
+  } catch {
+    // ignore
   }
 }

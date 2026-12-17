@@ -18,16 +18,9 @@ const DonationForm = () => {
   const [description, setDescription] = useState(campaign.description || "");
 
   const [donorName, setDonorName] = useState("");
-  const [donorEmail, setDonorEmail] = useState("");
+  const [donorEmail, setDonorEmail] = useState(() => getAuthUser()?.mailid || "");
   const [amount, setAmount] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const user = getAuthUser();
-    if (user?.mailid) {
-      setDonorEmail(user.mailid);
-    }
-  }, []);
 
   useEffect(() => {
     if (!campaignName || !creatorName) {
@@ -50,7 +43,7 @@ const DonationForm = () => {
             }
           }
         })
-        .catch((err) => console.warn("Notice loading campaign context:", err.message));
+        .catch(() => {});
     }
   }, [campaignId, campaignName, creatorName, description]);
 
@@ -139,13 +132,14 @@ const DonationForm = () => {
 
             navigate("/donation-history");
           } catch (error) {
-            console.error("Verification error:", error);
+            console.error("Payment verification error");
             alert(error.message || "Payment verification failed.");
             setLoading(false);
           }
         },
         prefill: {
           name: donorName.trim(),
+          email: donorEmail.trim() || undefined,
         },
         notes: {
           campaignId: String(campaignId),
@@ -164,14 +158,14 @@ const DonationForm = () => {
       const razorpay = new window.Razorpay(options);
 
       razorpay.on("payment.failed", (res) => {
-        console.error("Payment failed:", res);
+        console.error("Payment failed");
         alert(res.error?.description || "Payment failed. Please try again.");
         setLoading(false);
       });
 
       razorpay.open();
     } catch (error) {
-      console.error("Donation error:", error);
+      console.error("Donation submission error");
       alert(error.message || "Something went wrong.");
       setLoading(false);
     }

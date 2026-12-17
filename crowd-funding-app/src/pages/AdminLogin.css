@@ -1,0 +1,462 @@
+/* =======================================================
+   ADMIN LOGIN PAGE STYLING
+   ======================================================= */
+
+.admin-login-wrapper {
+  min-height: calc(100vh - 68px);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 20px;
+  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 48%),
+              radial-gradient(circle at 80% 80%, rgba(217, 119, 6, 0.08), transparent 42%),
+              #0b0f14;
+  color: #ffffff;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  transition: background 0.3s ease;
+}
+
+[data-theme="light"] .admin-login-wrapper {
+  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.15), transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(217, 119, 6, 0.08), transparent 42%),
+              #f8fafc;
+  color: #0f172a;
+}
+
+.admin-login-card-dedicated {
+  width: 100%;
+  max-width: 480px;
+  padding: 40px 36px;
+  background: linear-gradient(180deg, #161c24 0%, #10141a 100%);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(245, 158, 11, 0.08);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  animation: adminCardFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="light"] .admin-login-card-dedicated {
+  background: #ffffff;
+  border-color: rgba(217, 119, 6, 0.3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08), 0 0 24px rgba(245, 158, 11, 0.1);
+}
+
+@keyframes adminCardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.admin-login-card-dedicated:hover {
+  border-color: rgba(251, 191, 36, 0.5);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 36px rgba(245, 158, 11, 0.16);
+}
+
+/* Header badge and text */
+.admin-card-header {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.admin-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fbbf24;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+[data-theme="light"] .admin-badge-pill {
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.3);
+  color: #b45309;
+}
+
+.admin-card-header h1 {
+  margin: 0 0 10px;
+  color: #ffffff;
+  font-size: 1.9rem;
+  line-height: 1.25;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+[data-theme="light"] .admin-card-header h1 {
+  color: #0f172a;
+}
+
+.admin-card-subtitle {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+[data-theme="light"] .admin-card-subtitle {
+  color: #64748b;
+}
+
+/* Status notifications & active session banner */
+.admin-login-card-dedicated .error-message {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-align: center;
+  line-height: 1.45;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+  animation: adminShake 0.3s ease;
+}
+
+[data-theme="light"] .admin-login-card-dedicated .error-message {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.08);
+}
+
+.admin-login-card-dedicated .success-message {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  border-radius: 12px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #86efac;
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-align: center;
+  line-height: 1.45;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+}
+
+[data-theme="light"] .admin-login-card-dedicated .success-message {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #15803d;
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.08);
+}
+
+@keyframes adminShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+/* Active session banner */
+.admin-active-session-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  font-size: 0.88rem;
+  color: #93c5fd;
+}
+
+[data-theme="light"] .admin-active-session-banner {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.admin-session-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-session-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.admin-session-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-session-continue-btn {
+  padding: 5px 12px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.admin-session-continue-btn:hover {
+  background: #1d4ed8;
+}
+
+.admin-session-clear-btn {
+  padding: 5px 12px;
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-session-clear-btn:hover {
+  color: #f87171;
+  border-color: #f87171;
+}
+
+[data-theme="light"] .admin-session-clear-btn {
+  color: #64748b;
+  border-color: #cbd5e1;
+}
+
+[data-theme="light"] .admin-session-clear-btn:hover {
+  color: #dc2626;
+  border-color: #dc2626;
+}
+
+/* Credentials helper banner */
+.admin-creds-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px dashed rgba(251, 191, 36, 0.4);
+  border-radius: 12px;
+}
+
+[data-theme="light"] .admin-creds-box {
+  background: rgba(245, 158, 11, 0.06);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+.admin-creds-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fbbf24;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="light"] .admin-creds-title {
+  color: #b45309;
+}
+
+.admin-creds-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-creds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  color: #fde68a;
+}
+
+[data-theme="light"] .admin-creds-chip {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(217, 119, 6, 0.2);
+  color: #92400e;
+}
+
+.admin-creds-chip strong {
+  color: #fbbf24;
+  letter-spacing: 0.02em;
+}
+
+[data-theme="light"] .admin-creds-chip strong {
+  color: #78350f;
+}
+
+/* Form inputs & buttons */
+.admin-login-card-dedicated .form-group {
+  margin-bottom: 20px;
+}
+
+.admin-login-card-dedicated .form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+[data-theme="light"] .admin-login-card-dedicated .form-group label {
+  color: #334155;
+}
+
+.admin-login-card-dedicated .label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-login-card-dedicated input[type="text"],
+.admin-login-card-dedicated input[type="password"] {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  background: rgba(10, 14, 20, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+[data-theme="light"] .admin-login-card-dedicated input[type="text"],
+[data-theme="light"] .admin-login-card-dedicated input[type="password"] {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.admin-login-card-dedicated input[type="text"]:focus,
+.admin-login-card-dedicated input[type="password"]:focus {
+  outline: none;
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+  background: rgba(15, 20, 28, 0.95);
+}
+
+[data-theme="light"] .admin-login-card-dedicated input[type="text"]:focus,
+[data-theme="light"] .admin-login-card-dedicated input[type="password"]:focus {
+  background: #ffffff;
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+}
+
+.admin-submit-btn {
+  width: 100%;
+  height: 48px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #0b0f14;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.35);
+  transition: all 0.2s ease;
+}
+
+.admin-submit-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.45);
+  transform: translateY(-1px);
+}
+
+.admin-submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.admin-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Switch back to user login */
+.admin-card-footer {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+[data-theme="light"] .admin-card-footer {
+  border-color: #e2e8f0;
+}
+
+.admin-card-footer p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.88rem;
+}
+
+[data-theme="light"] .admin-card-footer p {
+  color: #64748b;
+}
+
+.admin-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #38bdf8;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  margin-top: 4px;
+  transition: color 0.2s ease;
+}
+
+.admin-back-btn:hover {
+  color: #0284c7;
+  text-decoration: underline;
+}
+
+[data-theme="light"] .admin-back-btn {
+  color: #0284c7;
+}
+
+@media (max-width: 520px) {
+  .admin-login-card-dedicated {
+    padding: 30px 22px;
+    border-radius: 18px;
+  }
+
+  .admin-card-header h1 {
+    font-size: 1.6rem;
+  }
+}

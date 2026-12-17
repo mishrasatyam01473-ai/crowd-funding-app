@@ -16,8 +16,8 @@ export function setStoredTheme(theme) {
   const chosen = theme === 'light' ? 'light' : 'dark';
   try {
     localStorage.setItem(THEME_KEY, chosen);
-  } catch (err) {
-    console.error('Failed to save theme in localStorage:', err);
+  } catch {
+    // localStorage unavailable
   }
   document.documentElement.setAttribute('data-theme', chosen);
   window.dispatchEvent(new CustomEvent('themeChange', { detail: chosen }));

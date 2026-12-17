@@ -178,6 +178,149 @@
   transform: translateY(-1px);
 }
 
+.btn-user.active {
+  background: #ff4757;
+  border-color: #ff4757;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(255, 71, 87, 0.35);
+}
+
+.btn-signup.active {
+  border-color: #3898ff;
+  background: linear-gradient(135deg, #1687ff, #0066d6);
+  box-shadow: 0 6px 18px rgba(0, 123, 255, 0.45);
+}
+
+/* Dedicated Admin Login Button in Top Navbar */
+.btn-admin-login {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.08);
+  color: #fbbf24;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-admin-login svg {
+  flex-shrink: 0;
+  color: #fbbf24;
+  transition: transform 0.2s ease;
+}
+
+.btn-admin-login:hover {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0b0f14;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-admin-login:hover svg {
+  color: #0b0f14;
+  transform: scale(1.08);
+}
+
+.btn-admin-login.active {
+  border-color: #fbbf24;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0b0f14;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+}
+
+.btn-admin-login.active svg {
+  color: #0b0f14;
+}
+
+[data-theme="light"] .btn-admin-login {
+  background: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #b45309;
+}
+
+[data-theme="light"] .btn-admin-login svg {
+  color: #b45309;
+}
+
+[data-theme="light"] .btn-admin-login:hover,
+[data-theme="light"] .btn-admin-login.active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: #b45309;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.28);
+}
+
+[data-theme="light"] .btn-admin-login:hover svg,
+[data-theme="light"] .btn-admin-login.active svg {
+  color: #ffffff;
+}
+
+/* Responsive adjustment for top navbar */
+@media (max-width: 680px) {
+  .navbar-top-container {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .theme-toggle-btn span {
+    display: none;
+  }
+
+  .theme-toggle-btn {
+    padding: 0 10px;
+    min-width: 38px;
+  }
+
+  .user-action-group {
+    gap: 6px;
+  }
+
+  .btn-user,
+  .btn-signup,
+  .btn-admin-login {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 0.8rem;
+  }
+
+  .btn-admin-login span {
+    display: inline;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-button {
+    font-size: 1.25rem;
+  }
+
+  .brand-button::before {
+    margin-right: 6px;
+  }
+
+  .user-action-group {
+    gap: 4px;
+  }
+
+  .btn-user,
+  .btn-signup,
+  .btn-admin-login {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 0.76rem;
+  }
+}
+
 /* =======================================================
    VERTICAL NAVBAR (Authenticated User)
    ======================================================= */
@@ -385,6 +528,55 @@
 
 [data-theme="light"] .nav-link.active .nav-icon {
   color: #0284c7;
+}
+
+/* Sidebar Admin Portal Link */
+.nav-item-admin {
+  margin-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+}
+
+[data-theme="light"] .nav-item-admin {
+  border-top-color: rgba(0, 0, 0, 0.07);
+}
+
+.admin-nav-link {
+  color: #fbbf24 !important;
+}
+
+.admin-nav-link .nav-icon {
+  color: #f59e0b !important;
+}
+
+.admin-nav-link:hover {
+  background: rgba(245, 158, 11, 0.12) !important;
+  color: #fef3c7 !important;
+}
+
+.admin-nav-link.active {
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #fef3c7 !important;
+  border-left-color: #f59e0b !important;
+}
+
+[data-theme="light"] .admin-nav-link {
+  color: #b45309 !important;
+}
+
+[data-theme="light"] .admin-nav-link .nav-icon {
+  color: #d97706 !important;
+}
+
+[data-theme="light"] .admin-nav-link:hover {
+  background: #fffbeb !important;
+  color: #92400e !important;
+}
+
+[data-theme="light"] .admin-nav-link.active {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border-left-color: #d97706 !important;
 }
 
 /* Vertical Navbar Footer Area */
