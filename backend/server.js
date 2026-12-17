@@ -65,10 +65,31 @@ app.get("/health", (req, res) => {
 
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/crowdfunding";
 
-mongoose
-  .connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 })
-  .then(() => console.log("MongoDB connected successfully"))
-  .catch(() => console.error("MongoDB connection error"));
+let dbConnectPromise = null;
+const ensureDbConnected = () => {
+  if (mongoose.connection.readyState === 1) {
+    return Promise.resolve();
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = mongoose
+      .connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 })
+      .then(() => {
+        console.log("MongoDB connected successfully");
+      })
+      .catch((err) => {
+        console.error("MongoDB connection error:", err.message);
+        dbConnectPromise = null;
+      });
+  }
+  return dbConnectPromise;
+};
+
+ensureDbConnected();
+
+app.use("/api", async (req, res, next) => {
+  await ensureDbConnected();
+  next();
+});
 
 // Campaign Schema: One user (mailid) can create multiple campaigns
 const campaignSchema = new mongoose.Schema(
