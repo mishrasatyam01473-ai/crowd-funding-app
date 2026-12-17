@@ -1,10 +1,10 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const fs = require("fs");
-const path = require("path");
 const crypto = require("crypto");
 const XLSX = require("xlsx");
 const Razorpay = require("razorpay");
@@ -218,10 +218,15 @@ if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
   console.warn("WARNING: Razorpay credentials are missing in environment variables.");
 }
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID || "",
-  key_secret: process.env.RAZORPAY_KEY_SECRET || "",
-});
+const getRazorpayClient = () => {
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    return null;
+  }
+  return new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+  });
+};
 
 // ============================================================================
 // 4. EXCEL REPORTING & LOCAL FILE STORAGE HELPERS
@@ -229,7 +234,9 @@ const razorpay = new Razorpay({
 
 const DATA_FOLDER =
   process.env.DATA_FOLDER ||
-  (fs.existsSync(path.join(__dirname, "..", "data"))
+  (process.env.VERCEL
+    ? "/tmp/data"
+    : fs.existsSync(path.join(__dirname, "..", "data"))
     ? path.join(__dirname, "..", "data")
     : path.join(__dirname, "data"));
 
@@ -271,8 +278,9 @@ const queryHeaders = [
   "Submitted Date",
 ];
 
-// Initialize workbook files if they do not exist
+// Initialize workbook files if they do not exist (skipped on read-only serverless environments)
 const initExcelFile = (filePath, sheetName, headers) => {
+  if (process.env.VERCEL) return;
   try {
     const exists = fs.existsSync(filePath);
     const isZeroByte = exists && fs.statSync(filePath).size === 0;
@@ -297,6 +305,7 @@ createQueryExcelFile();
  * Appends a verified donation transaction into DonationData.xlsx
  */
 const saveDonationToExcel = (record) => {
+  if (process.env.VERCEL) return false;
   try {
     createDonationExcelFile();
 
@@ -1118,7 +1127,12 @@ app.post("/api/create-donation-order", async (req, res) => {
       },
     };
 
-    const order = await razorpay.orders.create(options);
+    const razorpayClient = getRazorpayClient();
+    if (!razorpayClient) {
+      return res.status(500).json({ success: false, message: "Razorpay credentials are not configured on the server." });
+    }
+
+    const order = await razorpayClient.orders.create(options);
 
     return res.status(200).json({
       success: true,
@@ -1185,7 +1199,8 @@ app.post("/api/verify-donation", async (req, res) => {
 
     let paymentMethod = "Razorpay (Online)";
     try {
-      const paymentDetails = await razorpay.payments.fetch(razorpayPaymentId);
+      const razorpayClient = getRazorpayClient();
+      const paymentDetails = razorpayClient ? await razorpayClient.payments.fetch(razorpayPaymentId) : null;
       if (paymentDetails && paymentDetails.method) {
         const methodType = String(paymentDetails.method).toUpperCase();
         if (methodType === "UPI") {
@@ -1319,29 +1334,33 @@ app.get("/api/donations", async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-const server = app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+if (require.main === module) {
+  const server = app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 
-  // Optional self-ping to prevent sleep on free tier hosts
-  const hostUrl = process.env.RENDER_EXTERNAL_URL || process.env.BACKEND_URL;
-  if (hostUrl) {
-    const PING_INTERVAL = 12 * 60 * 1000;
-    setInterval(async () => {
-      try {
-        await fetch(`${hostUrl.replace(/\/$/, "")}/health`);
-      } catch {
-        // Keepalive notice
-      }
-    }, PING_INTERVAL);
-  }
-});
+    // Optional self-ping to prevent sleep on free tier hosts
+    const hostUrl = process.env.RENDER_EXTERNAL_URL || process.env.BACKEND_URL;
+    if (hostUrl) {
+      const PING_INTERVAL = 12 * 60 * 1000;
+      setInterval(async () => {
+        try {
+          await fetch(`${hostUrl.replace(/\/$/, "")}/health`);
+        } catch {
+          // Keepalive notice
+        }
+      }, PING_INTERVAL);
+    }
+  });
 
-server.on("error", (err) => {
-  if (err.code === "EADDRINUSE") {
-    console.error(
-      `Port ${PORT} is already in use by another process. Please close the existing process or choose a different port in .env.`
-    );
-  } else {
-    console.error("Server error occurred");
-  }
-});
+  server.on("error", (err) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(
+        `Port ${PORT} is already in use by another process. Please close the existing process or choose a different port in .env.`
+      );
+    } else {
+      console.error("Server error occurred");
+    }
+  });
+}
+
+module.exports = app;
